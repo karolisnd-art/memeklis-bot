@@ -63,7 +63,10 @@ def due_items(queue, posted, now):
 
 def api(method, path, version, token, **params):
     params["access_token"] = token
-    url = f"{HOST}/{version}/{path}"
+    # EAA… tokenai (Facebook / Unified login) eina per graph.facebook.com,
+    # IGAA… tokenai (Instagram login) – per graph.instagram.com
+    host = "https://graph.facebook.com" if token.startswith("EAA") else HOST
+    url = f"{host}/{version}/{path}"
     r = requests.request(method, url, data=params if method == "POST" else None,
                          params=params if method == "GET" else None, timeout=60)
     data = r.json() if r.content else {}

@@ -11,6 +11,14 @@ import sys
 import requests
 
 token = os.environ["IG_ACCESS_TOKEN"]
+if token.startswith("EAA"):
+    # Facebook (Unified login) tokeno taip pratęsti negalima – jį reikia sugeneruoti iš naujo Meta puslapyje.
+    print("EAA tokenas: automatinis pratęsimas nepalaikomas, praleidžiama.")
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a") as f:
+            f.write("changed=false\n")
+    sys.exit(0)
 r = requests.get("https://graph.instagram.com/refresh_access_token",
                  params={"grant_type": "ig_refresh_token", "access_token": token}, timeout=30)
 data = r.json()
