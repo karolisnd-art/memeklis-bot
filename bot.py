@@ -75,7 +75,24 @@ def api(method, path, version, token, **params):
     return data
 
 
+MIN_SECONDS = 4.0  # Instagram Reels minimumas yra 3 s; trumpesni video negauna sklaidos
+
+
+def video_seconds(path):
+    import subprocess
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                              "-of", "csv=p=0", str(path)], capture_output=True, text=True, timeout=30)
+        return float(out.stdout.strip())
+    except Exception:
+        return None
+
+
 def publish(item, cfg):
+    secs = video_seconds(VIDEOS / item["file"])
+    if secs is not None and secs < MIN_SECONDS:
+        raise RuntimeError(f"{item['file']} trunka tik {secs:.1f} s – Instagram reikia bent "
+                           f"{MIN_SECONDS:.0f} s. Pailgink video ir įkelk iš naujo.")
     video_url = cfg["base_url"].rstrip("/") + "/" + quote(item["file"])
     print(f"Keliu {item['file']} ({video_url})")
 
